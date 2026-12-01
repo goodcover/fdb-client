@@ -1,4 +1,4 @@
-//| mill-version: 1.2.0-RC1-46-16168f
+//| mill-version: 1.4.0
 //| mill-jvm-version: system
 //| mvnDeps:
 //| - com.lihaoyi::mill-contrib-scoverage:$MILL_VERSION
