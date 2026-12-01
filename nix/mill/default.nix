@@ -1,6 +1,6 @@
 { pkgs, stdenvNoCC, jdk, fetchurl, makeWrapper }:
 let
-  version = "1.2.0-RC1-42-dc1f60";
+  version = "1.2.0-RC1-46-16168f";
 in
 stdenvNoCC.mkDerivation {
   pname = "mill";
@@ -11,7 +11,7 @@ stdenvNoCC.mkDerivation {
   # so `mill` on PATH is always the right one — no runtime downloads.
   src = fetchurl {
     url = "https://repo1.maven.org/maven2/com/lihaoyi/mill-dist/${version}/mill-dist-${version}.exe";
-    hash = "sha256-aZX/w+FnH2fSi7U9ZEZMLrIyL7jz8Tyr73G24Gdsehs=";
+    hash = "sha256-uRK1pFWtApaHLmqpMzX1FWhEn1k/0v9quZRtsJxPAes=";
   };
 
   dontUnpack = true;
