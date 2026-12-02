@@ -23,7 +23,6 @@ import mill.util.{ VcsVersion, VcsVersionModule }
 object Versions {
   val autoService        = "1.1.1"
   val betterMonadicFor   = "0.3.1"
-  val chill              = "0.10.0-goodcover.1-SNAPSHOT"
   val fdbRecord          = "4.9.9.0"
   val foundationDb       = "7.3.71"
   val lucene             = "8.11.4"
@@ -269,19 +268,14 @@ object Dependencies {
   )
 
   def mkConfig(dep: Dep): Seq[Dep] = Seq(
-    dep
-      .exclude("com.google.protobuf" -> "protobuf-java")
-      .exclude("com.twitter"         -> "chill_2.13")
-      .exclude("com.twitter"         -> "chill-java"),
+    dep.exclude("com.google.protobuf" -> "protobuf-java"),
     dep
       .copy(dep =
         dep.dep
           .withVariantSelector(ConfigurationBased(Configuration.join(Configuration.provided, Configuration.test)))
           .withAttributes(Attributes.empty.withClassifier(Classifier("tests")))
       )
-      .exclude("com.google.protobuf" -> "protobuf-java")
-      .exclude("com.twitter"         -> "chill_2.13")
-      .exclude("com.twitter"         -> "chill-java")
+      .exclude("com.google.protobuf"  -> "protobuf-java")
   )
 
   def sparkAll = Seq(
@@ -293,11 +287,7 @@ object Dependencies {
     mkConfig(mvn"org.apache.spark::spark-core:$sparkVersion".withDottyCompat(scalaVersion)) ++
       mkConfig(mvn"org.apache.spark::spark-catalyst:$sparkVersion".withDottyCompat(scalaVersion)) ++
       mkConfig(mvn"org.apache.spark::spark-sql:$sparkVersion".withDottyCompat(scalaVersion)) ++
-      mkConfig(mvn"org.apache.spark::spark-protobuf:$sparkVersion".withDottyCompat(scalaVersion)) ++
-      Seq(
-        mvn"com.goodcover::chill:${Versions.chill}".withDottyCompat(scalaVersion),
-        mvn"com.goodcover:chill-java:${Versions.chill}"
-      )
+      mkConfig(mvn"org.apache.spark::spark-protobuf:$sparkVersion".withDottyCompat(scalaVersion))
 
   def sparkTest(scalaVersion: String, sparkVersion: String) = {
     val note = if (sparkVersion == Versions.spark4) "4" else "3"
@@ -467,6 +457,11 @@ trait FdbSparkModule extends CommonModule with Cross.Module2[String, String] { o
         Dependencies.test ++
         Dependencies.sparkTest(scalaVersion(), outer.sparkVersion) ++
         Dependencies.spark(scalaVersion(), sparkVersion)
+
+    override def runClasspath: T[Seq[PathRef]] = Task {
+      if (isScala3()) (compile().classes +: super.runClasspath()).distinct
+      else super.runClasspath()
+    }
 
     def forkArgs = Task {
       val crossToken = crossValue + "-" + crossValue2
