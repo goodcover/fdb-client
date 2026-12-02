@@ -23,6 +23,7 @@ import mill.util.{ VcsVersion, VcsVersionModule }
 object Versions {
   val autoService        = "1.1.1"
   val betterMonadicFor   = "0.3.1"
+  val chill              = "0.10.0-goodcover.1-SNAPSHOT"
   val fdbRecord          = "4.9.9.0"
   val foundationDb       = "7.3.71"
   val lucene             = "8.11.4"
@@ -36,27 +37,28 @@ object Versions {
   // Keep the pull_request.yml up to date
   val scala213           = "2.13.18"
   // Keep the pull_request.yml up to date
-  val scala3             = "3.3.8"
+  val scala3             = "3.9.0"
   val scalapbSpark       = "1.0.5"
   val scoverage          = "2.5.2"
   val sourcecode         = "0.4.6"
   val spark              = "3.5.10"
-  val spark4             = "4.1.4"
+  val spark4             = "4.3.0"
   val sparkEncoders      = "0.2.2.1"
   val scalatest          = "3.2.20"
   val zio                = "2.1.27"
   val zioReactiveStreams = "2.0.2"
   val scalapb            = "0.11.21"
 
-  val JavaVersion      = "11"
+  val JavaVersion      = "17"
   val SparkJavaVersion = "17"
 
   val scalaVersions = Seq(scala213, scala3)
 
-  val sparkMatrix = for {
-    crossVersion <- scalaVersions
-    sparkVersion <- Seq(Versions.spark, Versions.spark4)
-  } yield (crossVersion, sparkVersion)
+  val sparkMatrix = Seq(
+    (scala213, Versions.spark),
+    (scala213, Versions.spark4),
+    (scala3, Versions.spark4)
+  )
 }
 
 // Common settings trait
@@ -86,7 +88,6 @@ trait CommonModule
       Seq(
         "-release",
         JavaVersion,
-        "-source:future",
         "-Wconf:src=src_managed/.*:silent",
         "-Wconf:src=org/apache/spark/sql/proto/.*:silent"
       )
@@ -268,14 +269,19 @@ object Dependencies {
   )
 
   def mkConfig(dep: Dep): Seq[Dep] = Seq(
-    dep.exclude("com.google.protobuf" -> "protobuf-java"),
+    dep
+      .exclude("com.google.protobuf" -> "protobuf-java")
+      .exclude("com.twitter"         -> "chill_2.13")
+      .exclude("com.twitter"         -> "chill-java"),
     dep
       .copy(dep =
         dep.dep
           .withVariantSelector(ConfigurationBased(Configuration.join(Configuration.provided, Configuration.test)))
           .withAttributes(Attributes.empty.withClassifier(Classifier("tests")))
       )
-      .exclude("com.google.protobuf"  -> "protobuf-java")
+      .exclude("com.google.protobuf" -> "protobuf-java")
+      .exclude("com.twitter"         -> "chill_2.13")
+      .exclude("com.twitter"         -> "chill-java")
   )
 
   def sparkAll = Seq(
@@ -287,7 +293,11 @@ object Dependencies {
     mkConfig(mvn"org.apache.spark::spark-core:$sparkVersion".withDottyCompat(scalaVersion)) ++
       mkConfig(mvn"org.apache.spark::spark-catalyst:$sparkVersion".withDottyCompat(scalaVersion)) ++
       mkConfig(mvn"org.apache.spark::spark-sql:$sparkVersion".withDottyCompat(scalaVersion)) ++
-      mkConfig(mvn"org.apache.spark::spark-protobuf:$sparkVersion".withDottyCompat(scalaVersion))
+      mkConfig(mvn"org.apache.spark::spark-protobuf:$sparkVersion".withDottyCompat(scalaVersion)) ++
+      Seq(
+        mvn"com.goodcover::chill:${Versions.chill}".withDottyCompat(scalaVersion),
+        mvn"com.goodcover:chill-java:${Versions.chill}"
+      )
 
   def sparkTest(scalaVersion: String, sparkVersion: String) = {
     val note = if (sparkVersion == Versions.spark4) "4" else "3"

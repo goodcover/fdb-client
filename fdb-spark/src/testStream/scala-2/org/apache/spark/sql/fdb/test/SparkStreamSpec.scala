@@ -158,7 +158,7 @@ class SparkStreamSpec extends StreamTest with SharedSparkSession with ScalaFutur
         size         <- ZIO.attempt(toInsert.flatMap(p => p.tags).distinct.length)
         testId       <- getTestValue
         checkpointDir = s"target/$testId"
-        read         <- createSparkReadStream(microBatchSize = size)
+        read         <- createSparkReadStream(microBatchSize = size)(spark)
         result       <- ZIO.attempt {
                           val enc = new TestEncoderImpl(spark)
 
