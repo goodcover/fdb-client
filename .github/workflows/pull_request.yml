@@ -20,7 +20,7 @@ jobs:
         # Update scala-version in build.mill as well
         scala:
           - { name: "Scala 2.13", version: "2.13.18" }
-          - { name: "Scala 3", version: "3.3.8" }
+          - { name: "Scala 3", version: "3.3.9" }
         spark:
           - { name: "Spark 3", version: "3.5.10" }
           - { name: "Spark 4", version: "4.1.4" }
