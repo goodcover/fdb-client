@@ -1,4 +1,4 @@
-//| mill-version: 1.2.0-RC1-42-dc1f60
+//| mill-version: 1.2.0-RC1-46-16168f
 //| mill-jvm-version: system
 //| mvnDeps:
 //| - com.lihaoyi::mill-contrib-scoverage:$MILL_VERSION
@@ -26,9 +26,9 @@ object Versions {
   val fdbRecord          = "4.9.9.0"
   val foundationDb       = "7.3.71"
   val lucene             = "8.11.4"
-  val logback            = "1.6.6"
-  val pekko              = "1.6.0"
-  val jsoniterScala      = "2.42.2"
+  val logback            = "1.6.8"
+  val pekko              = "1.7.1"
+  val jsoniterScala      = "2.45.0"
   val kindProjector      = "0.13.4"
   val pprint             = "0.9.6"
   val protobuf           = "3.25.9"
@@ -39,12 +39,12 @@ object Versions {
   val scala3             = "3.3.8"
   val scalapbSpark       = "1.0.5"
   val scoverage          = "2.5.2"
-  val sourcecode         = "0.4.4"
-  val spark              = "3.5.8"
-  val spark4             = "4.1.0"
+  val sourcecode         = "0.4.6"
+  val spark              = "3.5.10"
+  val spark4             = "4.1.4"
   val sparkEncoders      = "0.2.2.1"
   val scalatest          = "3.2.20"
-  val zio                = "2.1.26"
+  val zio                = "2.1.27"
   val zioReactiveStreams = "2.0.2"
   val scalapb            = "0.11.21"
 
