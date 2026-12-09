@@ -8,7 +8,7 @@ This is a Mill-built Scala library, cross-compiled for Scala 2.13 and 3. Core Fo
 
 - `nix develop` enters the pinned JDK, Mill, and FoundationDB development environment.
 - `docker compose up -d` starts the local FoundationDB 7.3 service required by database-backed tests.
-- `./mill __[2.13.18].test` runs all non-Spark tests for Scala 2.13; substitute `3.3.8` for Scala 3.
+- `./mill __[2.13.18].test` runs all non-Spark tests for Scala 2.13; substitute `3.3.9` for Scala 3.
 - `./mill __[2.13.18,3.5.8].test` runs the Spark 3.5 test matrix. CI also covers Spark 4.1.0.
 - `./mill __.compile` compiles all resolved modules.
 - `./mill __.reformat` applies Scalafmt; `./mill __.checkFormat` checks formatting without changing files.
