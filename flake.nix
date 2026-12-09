@@ -19,6 +19,7 @@
         };
 
         isLinux = lib.hasPrefix "x86_64-linux" system;
+        isDarwin = lib.hasSuffix "-darwin" system;
 
         pkgs = import nixpkgs {
           inherit system;
@@ -31,8 +32,13 @@
 
         mill = pkgs.callPackage ./nix/mill { jdk = graalpkgs.graalvm-ce; };
 
-        # FDB vars and packages only for Linux
-        FDB_LIBRARY_PATH_FDB_C = if isLinux then "${foundation73.fdb-client-lib-dir}/libfdb_c.so.${foundation73.fdb-client-lib-dir.version}" else "";
+        # Preload libfdb_c on Linux (from Nix) and macOS (standard installer location;
+        # fdb-java 7.3.81+ is linked with macOS SDK 15.2 where dyld no longer falls back
+        # to /usr/local/lib for @rpath lookups).
+        FDB_LIBRARY_PATH_FDB_C =
+          if isLinux then "${foundation73.fdb-client-lib-dir}/libfdb_c.so.${foundation73.fdb-client-lib-dir.version}"
+          else if isDarwin then "/usr/local/lib/libfdb_c.dylib"
+          else "";
 
         fdbPkgs = if isLinux then [ foundation73.fdb-cli ] else [];
 
@@ -65,7 +71,7 @@
             export REPO_ROOT=$PWD
             [[ -f "$SECURE_SOURCE/mill/source-me.sh" ]] && source "$SECURE_SOURCE/mill/source-me.sh"
           '';
-        } // lib.optionalAttrs isLinux {
+        } // lib.optionalAttrs (FDB_LIBRARY_PATH_FDB_C != "") {
           FDB_LIBRARY_PATH_FDB_C = FDB_LIBRARY_PATH_FDB_C;
         });
       }
