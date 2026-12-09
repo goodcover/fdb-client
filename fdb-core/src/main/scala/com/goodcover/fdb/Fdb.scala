@@ -52,6 +52,15 @@ object FdbPool {
   val FDB_LIBRARY_PATH_FDB_C = "FDB_LIBRARY_PATH_FDB_C"
 
   /**
+   * Default macOS install location for `libfdb_c.dylib`. Starting with fdb-java
+   * 7.3.81, the bundled macOS `libfdb_java.jnilib` is linked against macOS SDK
+   * 15.2 where `dyld` no longer falls back to `/usr/local/lib` for `@rpath`
+   * lookups, so `libfdb_c.dylib` must be preloaded explicitly via
+   * `FDB_LIBRARY_PATH_FDB_C`.
+   */
+  private[fdb] val DefaultMacOsFdbCLibraryPath = "/usr/local/lib/libfdb_c.dylib"
+
+  /**
    * An ENV variable to override the cluster file path, even if you set it in
    * the config it will win if it's specified.
    */
@@ -103,6 +112,50 @@ object FdbPool {
   private def setFDBCSystemProperty(value: String) =
     java.lang.System.setProperty(FDB_LIBRARY_PATH_FDB_C, value)
 
+  private[fdb] def resolveFdbCLibraryPath(
+    configPath: Option[String],
+    getFromEnv: Boolean,
+    envPath: Option[String],
+    existingProperty: Option[String],
+    osName: String,
+    defaultMacLibraryExists: => Boolean,
+  ): Option[String] = {
+    def nonBlank(opt: Option[String]): Option[String] =
+      opt.map(_.trim).filter(_.nonEmpty)
+
+    val fromEnv    = if (getFromEnv) nonBlank(envPath) else None
+    val fromConfig = nonBlank(configPath)
+    val fromProp   = nonBlank(existingProperty)
+
+    val isMacOs = {
+      val lower = Option(osName).getOrElse("").toLowerCase(java.util.Locale.ROOT)
+      lower.startsWith("mac") || lower.startsWith("darwin")
+    }
+
+    fromEnv
+      .orElse(fromConfig)
+      .orElse(fromProp)
+      .orElse(if (isMacOs && defaultMacLibraryExists) Some(DefaultMacOsFdbCLibraryPath) else None)
+  }
+
+  private def configureFdbCLibraryProperty(fdbConfig: FoundationDbConfig): Unit = {
+    val resolved = resolveFdbCLibraryPath(
+      configPath = fdbConfig.setFdbCLibraryPath,
+      getFromEnv = fdbConfig.getFdbCLibraryFromEnv,
+      envPath = sys.env.get(FDB_LIBRARY_PATH_FDB_C),
+      existingProperty = Option(java.lang.System.getProperty(FDB_LIBRARY_PATH_FDB_C)),
+      osName = Option(java.lang.System.getProperty("os.name")).getOrElse(""),
+      defaultMacLibraryExists = new File(DefaultMacOsFdbCLibraryPath).isFile,
+    )
+    resolved match {
+      case Some(path) => setFDBCSystemProperty(path): Unit
+      case None       =>
+        if (Option(java.lang.System.getProperty(FDB_LIBRARY_PATH_FDB_C)).exists(_.trim.isEmpty)) {
+          java.lang.System.clearProperty(FDB_LIBRARY_PATH_FDB_C): Unit
+        }
+    }
+  }
+
   private def searchClusterFile(cfg: FoundationDbConfig): ZIO[Any, Nothing, Option[String]] = {
 
     val searchedCluster =
@@ -141,12 +194,7 @@ object FdbPool {
   def make()(implicit trace: Trace): ZLayer[FoundationDbConfig, Throwable, FdbPool] = ZLayer.scoped {
     for {
       fdbConfig      <- ZIO.service[FoundationDbConfig]
-      _              <- ZIO.attemptBlocking(if (fdbConfig.setFdbCLibraryPath.nonEmpty) {
-                          setFDBCSystemProperty(fdbConfig.setFdbCLibraryPath.get)
-                        })
-      _              <- ZIO.attemptBlocking(if (fdbConfig.getFdbCLibraryFromEnv) {
-                          sys.env.get(FDB_LIBRARY_PATH_FDB_C).foreach(setFDBCSystemProperty)
-                        })
+      _              <- ZIO.attemptBlocking(configureFdbCLibraryProperty(fdbConfig))
       fb             <- ZIO.attemptBlocking {
                           FDB.selectAPIVersion(fdbConfig.apiVersion)
                         }.catchSome {
