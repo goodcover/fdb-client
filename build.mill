@@ -42,7 +42,7 @@ object Versions {
   val sourcecode         = "0.4.6"
   val spark              = "3.5.10"
   val spark4             = "4.1.4"
-  val sparkEncoders      = "0.2.2.1"
+  val sparkEncoders      = "0.2.2.11"
   val scalatest          = "3.2.20"
   val zio                = "2.1.27"
   val zioReactiveStreams = "2.0.2"
