@@ -483,3 +483,4 @@ datadir/mysql/*
 .scala-js-sources
 
 /cache
+/publish-local.sh

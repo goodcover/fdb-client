@@ -23,7 +23,7 @@ import mill.util.{ VcsVersion, VcsVersionModule }
 object Versions {
   val autoService        = "1.1.1"
   val betterMonadicFor   = "0.3.1"
-  val fdbRecord          = "4.9.9.0"
+  val fdbRecord          = "4.19.6.0"
   val foundationDb       = "7.3.81"
   val lucene             = "8.11.4"
   val logback            = "1.6.8"
@@ -42,7 +42,7 @@ object Versions {
   val sourcecode         = "0.4.6"
   val spark              = "3.5.10"
   val spark4             = "4.3.0"
-  val sparkEncoders      = "0.2.2.1"
+  val sparkEncoders      = "0.2.2.11"
   val scalatest          = "3.2.20"
   val zio                = "2.1.27"
   val zioReactiveStreams = "2.0.2"
