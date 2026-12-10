@@ -20,10 +20,13 @@ jobs:
         # Update scala-version in build.mill as well
         scala:
           - { name: "Scala 2.13", version: "2.13.18" }
-          - { name: "Scala 3", version: "3.3.9" }
+          - { name: "Scala 3", version: "3.9.0" }
         spark:
           - { name: "Spark 3", version: "3.5.10" }
-          - { name: "Spark 4", version: "4.1.4" }
+          - { name: "Spark 4", version: "4.3.0" }
+        exclude:
+          - scala: { name: "Scala 3", version: "3.9.0" }
+            spark: { name: "Spark 3", version: "3.5.10" }
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
