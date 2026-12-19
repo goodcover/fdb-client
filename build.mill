@@ -26,7 +26,7 @@ object Versions {
   val fdbRecord          = "4.19.7.0"
   val foundationDb       = "7.3.81"
   val lucene             = "8.11.4"
-  val logback            = "1.6.8"
+  val logback            = "1.6.10"
   val pekko              = "1.7.1"
   val jsoniterScala      = "2.45.0"
   val kindProjector      = "0.13.4"
