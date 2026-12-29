@@ -38,7 +38,7 @@ object Versions {
   // Keep the pull_request.yml up to date
   val scala3             = "3.9.0"
   val scalapbSpark       = "1.0.5"
-  val scoverage          = "2.5.2"
+  val scoverage          = "2.5.3"
   val sourcecode         = "0.4.6"
   val spark              = "3.5.10"
   val spark4             = "4.3.0"
