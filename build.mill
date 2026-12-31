@@ -46,7 +46,7 @@ object Versions {
   val scalatest          = "3.2.20"
   val zio                = "2.1.28"
   val zioReactiveStreams = "2.0.2"
-  val scalapb            = "0.11.22"
+  val scalapb            = "1.0.0"
 
   val JavaVersion      = "17"
   val SparkJavaVersion = "17"
