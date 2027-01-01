@@ -13,6 +13,7 @@ import mill.api.PathRef
 import mill.contrib.scalapblib.*
 import mill.contrib.scoverage.*
 import mill.javalib.api.JvmWorkerUtil
+import mill.javalib.api.JvmWorkerUtil.isDotty
 import mill.javalib.publish.Developer
 import mill.scalalib.*
 import mill.scalalib.publish.*
@@ -206,7 +207,7 @@ trait ScalaPBModuleSbt extends ScalaPBModule {
   def scalaPBFlatPackage     = true
   def scalaPBJavaConversions = true
   def scalaPBGrpc            = false
-  def scalaPBScala3Sources   = true
+  def scalaPBScala3Sources   = isDotty(scalaVersion())
   def scalaPBSearchDeps      = true
 
   override def generatedSources: Task.Simple[Seq[PathRef]] = Task(super.generatedSources() :+ compileJava())
