@@ -13,6 +13,7 @@ import mill.api.PathRef
 import mill.contrib.scalapblib.*
 import mill.contrib.scoverage.*
 import mill.javalib.api.JvmWorkerUtil
+import mill.javalib.api.JvmWorkerUtil.isDotty
 import mill.javalib.publish.Developer
 import mill.scalalib.*
 import mill.scalalib.publish.*
@@ -46,7 +47,7 @@ object Versions {
   val scalatest          = "3.2.20"
   val zio                = "2.2.0"
   val zioReactiveStreams = "2.0.2"
-  val scalapb            = "0.11.22"
+  val scalapb            = "1.0.0"
 
   val JavaVersion      = "17"
   val SparkJavaVersion = "17"
@@ -206,7 +207,7 @@ trait ScalaPBModuleSbt extends ScalaPBModule {
   def scalaPBFlatPackage     = true
   def scalaPBJavaConversions = true
   def scalaPBGrpc            = false
-  def scalaPBScala3Sources   = true
+  def scalaPBScala3Sources   = isDotty(scalaVersion())
   def scalaPBSearchDeps      = true
 
   override def generatedSources: Task.Simple[Seq[PathRef]] = Task(super.generatedSources() :+ compileJava())
